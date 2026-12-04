@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Kanit, Noto_Sans_Thai } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
+import { StripActionFallbackFields } from "@/components/StripActionFallbackFields";
 import "./globals.css";
 
 const notoSansThai = Noto_Sans_Thai({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col font-sans">
         <RegisterServiceWorker />
+        <StripActionFallbackFields />
         {children}
       </body>
     </html>
