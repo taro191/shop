@@ -34,3 +34,28 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
     return null;
   }
 }
+
+// Platform admin sessions use their own cookie and an "admin" audience, so an admin
+// token never passes as a store session or the other way round.
+export const ADMIN_COOKIE_NAME = "admin_session";
+const ADMIN_SESSION_HOURS = 12;
+export const ADMIN_SESSION_MAX_AGE_SECONDS = ADMIN_SESSION_HOURS * 60 * 60;
+
+export async function signAdminToken(adminId: string) {
+  return new SignJWT({ adminId })
+    .setProtectedHeader({ alg: "HS256" })
+    .setAudience("admin")
+    .setIssuedAt()
+    .setExpirationTime(`${ADMIN_SESSION_HOURS}h`)
+    .sign(getSecretKey());
+}
+
+export async function verifyAdminToken(token: string | undefined): Promise<string | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, getSecretKey(), { audience: "admin" });
+    return typeof payload.adminId === "string" ? payload.adminId : null;
+  } catch {
+    return null;
+  }
+}

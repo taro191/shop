@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session-token";
+import { ADMIN_COOKIE_NAME, SESSION_COOKIE_NAME, verifyAdminToken, verifySessionToken } from "@/lib/session-token";
 import { isMobileUserAgent } from "@/lib/device";
 
 const PROTECTED_PREFIXES = [
@@ -32,6 +32,16 @@ const AUTH_ONLY_PATHS = ["/login"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Platform admin pages have their own sign-in, separate from store accounts.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const isAdminAuthPage = pathname === "/admin/login" || pathname === "/admin/setup";
+    if (!isAdminAuthPage && !(await verifyAdminToken(request.cookies.get(ADMIN_COOKIE_NAME)?.value))) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = await verifySessionToken(token);
 
@@ -43,7 +53,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const isAuthOnly = AUTH_ONLY_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  if (isAuthOnly && session) {
+  if (isAuthOnly && session && !request.nextUrl.searchParams.has("ended")) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

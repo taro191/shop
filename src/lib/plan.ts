@@ -21,3 +21,8 @@ export const PLAN_INFO: Record<PlanId, { label: string; price: number; blurb: st
   standard: { label: "Standard", price: 499, blurb: "หลายสาขา ทีมขนาดกลาง" },
   premium: { label: "โปร", price: 999, blurb: "ไม่จำกัดพนักงานและสาขา" },
 };
+
+/** Short plan name ("ทดลองใช้งาน", "Standard"), or the raw id for an unknown plan. */
+export function planName(plan: string) {
+  return PLAN_INFO[plan as PlanId]?.label ?? plan;
+}

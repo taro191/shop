@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { loginAction, type ActionState } from "@/app/actions/auth-actions";
 import { ShopIcon } from "@/components/icons";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -26,6 +27,11 @@ export default function LoginPage() {
           <p className="mt-1 text-[13px] text-muted">เข้าใช้งานระบบจัดการร้านของคุณ</p>
 
           <form action={formAction} className="mt-6 flex flex-col gap-4">
+            {!state?.error && (
+              <Suspense>
+                <EndedNotice />
+              </Suspense>
+            )}
             {state?.error && (
               <div className="rounded-lg bg-danger-light px-3.5 py-2.5 text-[12.5px] text-danger">{state.error}</div>
             )}
@@ -73,6 +79,16 @@ export default function LoginPage() {
           </Link>
         </p>
       </div>
+    </div>
+  );
+}
+
+/** Shown after being signed out because the account was disabled or the store suspended. */
+function EndedNotice() {
+  if (!useSearchParams().has("ended")) return null;
+  return (
+    <div className="rounded-lg bg-accent-light px-3.5 py-2.5 text-[12.5px] text-accent-dark">
+      บัญชีนี้ใช้งานไม่ได้แล้ว (ถูกปิดหรือร้านถูกระงับ) กรุณาเข้าสู่ระบบใหม่หรือติดต่อผู้ดูแล
     </div>
   );
 }

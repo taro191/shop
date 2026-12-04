@@ -51,7 +51,7 @@ export async function getCurrentUser() {
     where: { id: session.userId },
     include: { store: true, branch: true },
   });
-  if (!user || user.storeId !== session.storeId || !user.active) return null;
+  if (!user || user.storeId !== session.storeId || !user.active || user.store.suspendedAt) return null;
   return user;
 }
 
@@ -60,8 +60,8 @@ export async function getCurrentUser() {
 export async function requireOwnerSession() {
   const session = await getSession();
   if (!session) return { session: null, user: null } as const;
-  const user = await prisma.user.findUnique({ where: { id: session.userId } });
-  if (!user || user.storeId !== session.storeId || !user.active || user.role !== "OWNER") {
+  const user = await prisma.user.findUnique({ where: { id: session.userId }, include: { store: true } });
+  if (!user || user.storeId !== session.storeId || !user.active || user.role !== "OWNER" || user.store.suspendedAt) {
     return { session: null, user: null } as const;
   }
   return { session, user } as const;

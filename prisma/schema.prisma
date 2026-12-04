@@ -16,6 +16,14 @@ enum Role {
   STAFF
 }
 
+/// Platform admins (separate from store users): SUPER also manages admin accounts,
+/// EDITOR can change stores and the shared catalog, VIEWER can only look.
+enum AdminRole {
+  SUPER
+  EDITOR
+  VIEWER
+}
+
 enum PaymentMethod {
   CASH
   TRANSFER
@@ -59,6 +67,8 @@ model Store {
   /// per Thai tax law — incremented atomically at checkout time, never reused even if
   /// vatRegistered is later toggled off and back on.
   nextInvoiceNo    Int      @default(1)
+  /// Set by a platform admin to lock the store out; its users can't sign in until cleared.
+  suspendedAt      DateTime?
   createdAt        DateTime @default(now())
 
   users            User[]
@@ -435,4 +445,17 @@ model CatalogProduct {
   @@index([category, popularity])
   @@index([name])
   @@index([groupKey])
+}
+
+/// A platform admin account, signed in at /admin/login with its own session cookie.
+/// Not tied to any store.
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  name         String
+  passwordHash String
+  role         AdminRole @default(VIEWER)
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
 }

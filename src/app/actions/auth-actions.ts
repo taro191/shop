@@ -66,12 +66,15 @@ export async function loginAction(_prevState: ActionState, formData: FormData): 
   }
   const { phone, password } = parsed.data;
 
-  const user = await prisma.user.findUnique({ where: { phone } });
+  const user = await prisma.user.findUnique({ where: { phone }, include: { store: true } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     return { error: "เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง" };
   }
   if (!user.active) {
     return { error: "บัญชีนี้ถูกปิดใช้งานแล้ว กรุณาติดต่อเจ้าของร้าน" };
+  }
+  if (user.store.suspendedAt) {
+    return { error: "ร้านนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ" };
   }
 
   await createSession({ userId: user.id, storeId: user.storeId });
